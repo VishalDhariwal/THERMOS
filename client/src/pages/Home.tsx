@@ -74,13 +74,33 @@ function WorldMapHero({ onScroll }: { onScroll: () => void }) {
 export default function Home() {
   const [, navigate] = useLocation();
   const [scene, setScene] = useState(0);
-  const scrollToScene = (next: number) => window.scrollTo({ top: next * window.innerHeight, behavior: "smooth" });
+  const scrollToScene = (next: number) => {
+    setScene(next);
+    window.scrollTo({ top: next * window.innerHeight, behavior: "smooth" });
+  };
+
   useEffect(() => {
-    const onScroll = () => setScene(Math.max(0, Math.min(sceneCount - 1, Math.round(window.scrollY / Math.max(window.innerHeight, 1)))));
+    const onScroll = () => {
+      const current = Math.max(0, Math.min(sceneCount - 1, Math.round(window.scrollY / Math.max(window.innerHeight, 1))));
+      setScene(current);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+
+    const searchParams = new URLSearchParams(window.location.search);
+    const sceneParam = searchParams.get("scene") || searchParams.get("slide");
+    if (sceneParam !== null) {
+      const target = parseInt(sceneParam, 10);
+      if (!isNaN(target) && target >= 0 && target < sceneCount) {
+        setTimeout(() => {
+          scrollToScene(target);
+        }, 120);
+      }
+    }
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
   const lightNav = scene > 0 && scene < 9;
   const goToDashboard = () => navigate("/intelligence");
   const sceneView = useMemo(() => {
@@ -95,5 +115,37 @@ export default function Home() {
     if (scene === 8) return <SceneLaunch onLaunch={goToDashboard} />;
     return <DashboardPreview onLaunch={goToDashboard} />;
   }, [scene]);
-  return <div className="story-page"><Navbar light={lightNav} onLaunch={goToDashboard} /><div className="story-stage"><AnimatePresence mode="wait">{sceneView}</AnimatePresence></div><div className="story-scroll-space" aria-hidden="true">{Array.from({ length: sceneCount }, (_, index) => <div key={index} />)}</div><div className="story-rail" aria-label="Story progress">{Array.from({ length: sceneCount }, (_, index) => <button key={index} type="button" aria-label={`Go to scene ${index + 1}`} className={scene === index ? "is-active" : ""} onClick={() => scrollToScene(index)}><span>{String(index + 1).padStart(2, "0")}</span></button>)}</div><div className="story-copyright">THERMOS / SIH26162 / 2026</div></div>;
+
+  return (
+    <div className="story-page">
+      <Navbar
+        light={lightNav}
+        currentScene={scene}
+        onSelectScene={scrollToScene}
+        onLaunch={goToDashboard}
+      />
+      <div className="story-stage">
+        <AnimatePresence mode="wait">{sceneView}</AnimatePresence>
+      </div>
+      <div className="story-scroll-space" aria-hidden="true">
+        {Array.from({ length: sceneCount }, (_, index) => (
+          <div key={index} />
+        ))}
+      </div>
+      <div className="story-rail" aria-label="Story progress">
+        {Array.from({ length: sceneCount }, (_, index) => (
+          <button
+            key={index}
+            type="button"
+            aria-label={`Go to scene ${index + 1}`}
+            className={scene === index ? "is-active" : ""}
+            onClick={() => scrollToScene(index)}
+          >
+            <span>{String(index + 1).padStart(2, "0")}</span>
+          </button>
+        ))}
+      </div>
+      <div className="story-copyright">THERMOS / SIH26162 / 2026</div>
+    </div>
+  );
 }
