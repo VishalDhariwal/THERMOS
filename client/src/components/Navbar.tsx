@@ -1,7 +1,8 @@
 // Editorial Earth Observation — thin instrument header; navigation maps dynamically to current presentation slides and pages.
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { MagneticText } from "./MagneticProximity";
 import { ThermosLogo } from "./ThermosLogo";
 
 export interface NavItem {
@@ -16,7 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Solution", sceneIndex: 3, href: "/?scene=3" },
   { label: "Approach", sceneIndex: 5, href: "/?scene=5" },
   { label: "Capabilities", sceneIndex: 6, href: "/?scene=6" },
-  { label: "About", href: "/about" },
+  { label: "About", sceneIndex: 8, href: "/?scene=8" },
 ];
 
 interface NavbarProps {
@@ -57,20 +58,19 @@ export function Navbar({
       if (item.sceneIndex === 3 && (currentScene === 3 || currentScene === 4)) return true;
       if (item.sceneIndex === 5 && currentScene === 5) return true;
       if (item.sceneIndex === 6 && (currentScene === 6 || currentScene === 7)) return true;
+      if (item.sceneIndex === 8 && currentScene === 8) return true;
       return currentScene === item.sceneIndex;
     }
-    if (item.href === "/about" && location === "/about") return true;
+    if ((item.href === "/about" || item.href === "/?scene=8") && (location === "/about" || location.includes("scene=8"))) return true;
     return false;
   };
 
   return (
     <header
-      className={`thermos-nav ${
-        light || dashboard ? "thermos-nav--light" : ""
-      } ${open ? "thermos-nav--open" : ""}`}
+      className={`thermos-nav ${open ? "thermos-nav--open" : ""}`}
     >
       <div className="thermos-nav__inner">
-        <ThermosLogo inverted={!light && !dashboard} />
+        <ThermosLogo inverted />
         <nav className="thermos-nav__links" aria-label="Primary navigation">
           {NAV_ITEMS.map((item) => {
             const active = isItemActive(item);
@@ -82,7 +82,7 @@ export function Navbar({
                   className={`nav-link-btn ${active ? "is-active" : ""}`}
                   onClick={() => handleClickItem(item)}
                 >
-                  {item.label}
+                  <MagneticText>{item.label}</MagneticText>
                 </button>
               );
             }
@@ -93,7 +93,7 @@ export function Navbar({
                 className={active ? "is-active" : ""}
                 onClick={close}
               >
-                {item.label}
+                <MagneticText>{item.label}</MagneticText>
               </Link>
             );
           })}
@@ -109,7 +109,8 @@ export function Navbar({
               })
             }
           >
-            Launch Intelligence Map <span>↗</span>
+            <span>Launch Intelligence Map</span>
+            <ArrowUpRight size={14} className="nav-cta__icon" />
           </button>
           <button
             type="button"
@@ -133,12 +134,13 @@ export function Navbar({
                 onClick={() => handleClickItem(item)}
               >
                 <span>{item.label}</span>
-                <span>↗</span>
+                <ArrowUpRight size={14} />
               </button>
             );
           })}
           <button
             type="button"
+            className="nav-cta nav-cta--mobile"
             onClick={
               onLaunch ??
               (() => {
@@ -146,7 +148,8 @@ export function Navbar({
               })
             }
           >
-            Launch Intelligence Map <span>↗</span>
+            <span>Launch Intelligence Map</span>
+            <ArrowUpRight size={14} className="nav-cta__icon" />
           </button>
         </nav>
       )}

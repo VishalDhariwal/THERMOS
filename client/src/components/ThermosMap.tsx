@@ -70,8 +70,12 @@ export function ThermosMap({ hotspots, selectedId, onSelect, dashboard = false, 
         })}
       </div>
       {focusedRegion && <div className="map-focus-tag"><Crosshair size={13} /> FOCUS · {focusedRegion.toUpperCase()}</div>}
-      <div className="map-scale"><span>0</span><i /><span>2,000 km</span></div>
-      <div className="map-coordinates">LON {focusedRegion ? "77.2090 E" : "WORLD"}<br />LAT {focusedRegion ? "28.6139 N" : "00.0000"}</div>
+      {dashboard && (
+        <>
+          <div className="map-scale"><span>0</span><i /><span>2,000 km</span></div>
+          <div className="map-coordinates">LON {focusedRegion ? "77.2090 E" : "WORLD"}<br />LAT {focusedRegion ? "28.6139 N" : "00.0000"}</div>
+        </>
+      )}
       {showControls && (
         <div className="map-control-rail" aria-label="Map controls">
           <button type="button" onClick={() => setZoom((value) => Math.min(1.22, value + 0.05))} aria-label="Zoom in"><Plus size={16} /></button>
@@ -89,7 +93,6 @@ export function ThermosMap({ hotspots, selectedId, onSelect, dashboard = false, 
         </div>
       )}
       {dashboard && <div className="map-status-chip"><span className="status-dot" /> LIVE · {hotspots.length} SIGNALS <span className="map-status-chip__divider" /> <SunMedium size={13} /> {mapMode.toUpperCase()}</div>}
-      {!dashboard && <div className="map-canvas-label"><span className="status-dot" /> NASA FIRMS / MOCK FEED</div>}
     </div>
   );
 }
