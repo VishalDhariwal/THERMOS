@@ -156,7 +156,9 @@ function Eyebrow({ children, dark = false }: { children: React.ReactNode; dark?:
       style={{ cursor: "default" }}
     >
       <span className="eyebrow-rule" />
-      <ZoomText size="body">{children}</ZoomText>
+      <span className="story-eyebrow__text">
+        <ZoomText size="body">{children}</ZoomText>
+      </span>
     </motion.div>
   );
 }

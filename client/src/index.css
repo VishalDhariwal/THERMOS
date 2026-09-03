@@ -108,8 +108,10 @@ button:active { transform: scale(.975); }
 /* Shared primitives */
 .eyebrow-rule { display: inline-block; width: 31px; height: 1px; margin-right: 10px; vertical-align: middle; background: currentColor; opacity: .65; }
 .eyebrow { color: #34d399; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
-.story-eyebrow { display: flex; align-items: center; color: #34d399; font-size: 10px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+.story-eyebrow { display: flex; align-items: center; color: #34d399; font-size: 10px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; white-space: nowrap; }
+.story-eyebrow__text { display: inline-flex; align-items: center; white-space: nowrap; }
 .story-eyebrow--dark { color: rgba(255,255,255,.85); }
+.zoom-space { display: inline-block; width: 0.35em; pointer-events: none; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 0 18px; border: 1px solid transparent; border-radius: 2px; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; transition: transform .16s var(--ease-out), background .2s ease, color .2s ease, border-color .2s ease; }
 .button:hover { transform: translateY(-2px); }
 .button:active { transform: scale(.975); }

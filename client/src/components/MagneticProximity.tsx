@@ -7,7 +7,15 @@ export function toMagneticNodes(node: React.ReactNode, isEm = false): React.Reac
     const chunks = node.split(/(\s+)/);
     return chunks.map((chunk, idx) => {
       if (/^\s+$/.test(chunk)) {
-        return chunk;
+        return (
+          <span
+            key={idx}
+            className="zoom-space"
+            style={{ display: "inline-block", width: "0.35em" }}
+          >
+            {" "}
+          </span>
+        );
       }
       if (!chunk) return null;
       const chars = Array.from(chunk);
