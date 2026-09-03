@@ -154,21 +154,22 @@ function vitePluginStorageProxy(): Plugin {
   return {
     name: "manus-storage-proxy",
     configureServer(server: ViteDevServer) {
-      server.middlewares.use("/manus-storage", async (req, res) => {
-        const key = req.url?.replace(/^\//, "");
+      server.middlewares.use("/manus-storage", async (req, res, next) => {
+        const key = req.url?.replace(/^\//, "").split("?")[0];
         if (!key) {
-          res.writeHead(400, { "Content-Type": "text/plain" });
-          res.end("Missing storage key");
-          return;
+          return next();
+        }
+
+        const localPath = path.resolve(import.meta.dirname, "client", "public", "manus-storage", key);
+        if (fs.existsSync(localPath)) {
+          return next();
         }
 
         const forgeBaseUrl = (process.env.BUILT_IN_FORGE_API_URL || "").replace(/\/+$/, "");
         const forgeKey = process.env.BUILT_IN_FORGE_API_KEY;
 
         if (!forgeBaseUrl || !forgeKey) {
-          res.writeHead(500, { "Content-Type": "text/plain" });
-          res.end("Storage proxy not configured");
-          return;
+          return next();
         }
 
         try {

@@ -8,6 +8,7 @@ interface ThermosMapProps {
   selectedId?: string;
   onSelect: (hotspot: Hotspot) => void;
   dashboard?: boolean;
+  showControls?: boolean;
   focusedRegion?: string;
   onFocusChange?: (region: string) => void;
 }
@@ -26,11 +27,11 @@ function mapPosition(lat: number, lon: number) {
   return { left: `${left}%`, top: `${top}%` };
 }
 
-export function ThermosMap({ hotspots, selectedId, onSelect, dashboard = false, focusedRegion, onFocusChange }: ThermosMapProps) {
+export function ThermosMap({ hotspots, selectedId, onSelect, dashboard = false, showControls = false, focusedRegion, onFocusChange }: ThermosMapProps) {
   const [mapMode, setMapMode] = useState<"Satellite" | "Terrain" | "Dark">("Satellite");
   const [zoom, setZoom] = useState(dashboard ? 1.04 : 1);
   const [showLayers, setShowLayers] = useState(false);
-  const visibleHotspots = useMemo(() => dashboard ? hotspots : hotspots.filter((_, index) => index % 3 === 0), [dashboard, hotspots]);
+  const visibleHotspots = hotspots;
 
   const handleReset = () => {
     setZoom(dashboard ? 1.04 : 1);
@@ -71,14 +72,16 @@ export function ThermosMap({ hotspots, selectedId, onSelect, dashboard = false, 
       {focusedRegion && <div className="map-focus-tag"><Crosshair size={13} /> FOCUS · {focusedRegion.toUpperCase()}</div>}
       <div className="map-scale"><span>0</span><i /><span>2,000 km</span></div>
       <div className="map-coordinates">LON {focusedRegion ? "77.2090 E" : "WORLD"}<br />LAT {focusedRegion ? "28.6139 N" : "00.0000"}</div>
-      <div className="map-control-rail" aria-label="Map controls">
-        <button type="button" onClick={() => setZoom((value) => Math.min(1.22, value + 0.05))} aria-label="Zoom in"><Plus size={16} /></button>
-        <button type="button" onClick={() => setZoom((value) => Math.max(0.94, value - 0.05))} aria-label="Zoom out"><Minus size={16} /></button>
-        <button type="button" onClick={handleReset} aria-label="Reset globe"><RotateCcw size={15} /></button>
-        <button type="button" onClick={() => setMapMode((value) => value === "Satellite" ? "Terrain" : value === "Terrain" ? "Dark" : "Satellite")} aria-label="Toggle basemap"><Satellite size={15} /></button>
-        <button type="button" onClick={() => setShowLayers((value) => !value)} aria-label="Toggle map layers"><Layers3 size={15} /></button>
-        <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Fullscreen map"><Maximize2 size={15} /></button>
-      </div>
+      {showControls && (
+        <div className="map-control-rail" aria-label="Map controls">
+          <button type="button" onClick={() => setZoom((value) => Math.min(1.22, value + 0.05))} aria-label="Zoom in"><Plus size={16} /></button>
+          <button type="button" onClick={() => setZoom((value) => Math.max(0.94, value - 0.05))} aria-label="Zoom out"><Minus size={16} /></button>
+          <button type="button" onClick={handleReset} aria-label="Reset globe"><RotateCcw size={15} /></button>
+          <button type="button" onClick={() => setMapMode((value) => value === "Satellite" ? "Terrain" : value === "Terrain" ? "Dark" : "Satellite")} aria-label="Toggle basemap"><Satellite size={15} /></button>
+          <button type="button" onClick={() => setShowLayers((value) => !value)} aria-label="Toggle map layers"><Layers3 size={15} /></button>
+          <button type="button" onClick={() => document.documentElement.requestFullscreen?.()} aria-label="Fullscreen map"><Maximize2 size={15} /></button>
+        </div>
+      )}
       {showLayers && (
         <div className="map-layer-menu">
           <div className="eyebrow">BASEMAP</div>
